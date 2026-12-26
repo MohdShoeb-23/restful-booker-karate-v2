@@ -1,0 +1,59 @@
+name: Karate v2 API Automation CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Karate tag filter expression (e.g. @smoke, @contract, @crud, ~@ignore)'
+        required: false
+        default: '~@ignore'
+        type: string
+      threads:
+        description: 'Parallel virtual-thread worker count'
+        required: false
+        default: '4'
+        type: string
+
+jobs:
+  karate-tests:
+    name: Run Karate DSL v2 API Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Karate v2 tests
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://restful-booker.herokuapp.com' }}
+          API_USERNAME: ${{ secrets.API_USERNAME || 'admin' }}
+          API_PASSWORD: ${{ secrets.API_PASSWORD || 'password123' }}
+        run: |
+          TAGS="${{ github.event.inputs.tags || '~@ignore' }}"
+          THREADS="${{ github.event.inputs.threads || '4' }}"
+          mvn -B test -Dkarate.tags="$TAGS" -Dkarate.threads="$THREADS"
+
+      - name: Upload Karate HTML, Cucumber JSON & JUnit XML reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: karate-test-reports
+          path: |
+            target/karate-reports/
+            target/surefire-reports/
+          retention-days: 14
+

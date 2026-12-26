@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.api.karate</groupId>
+    <artifactId>restful-booker-karate-v2</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Restful-Booker - Karate DSL v2 API Automation Framework</name>
+    <description>
+        Modern Karate DSL v2 (karate-junit6 + Java 21 virtual threads + native ES6+ JS engine)
+        API automation framework against restful-booker.herokuapp.com, sibling to
+        restful-booker-restassured-java.
+    </description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+
+        <!-- Dependencies (aligned with Karate v2.1.5 parent BOM) -->
+        <karate.version>2.1.5</karate.version>
+        <junit.version>6.1.3</junit.version>
+        <logback.version>1.6.8</logback.version>
+
+        <!-- Plugins -->
+        <compiler.plugin.version>3.16.0</compiler.plugin.version>
+        <surefire.plugin.version>3.6.1</surefire.plugin.version>
+
+        <!-- Runtime defaults (override with -D flags) -->
+        <karate.env>dev</karate.env>
+        <karate.tags>~@ignore</karate.tags>
+        <karate.threads>4</karate.threads>
+        <baseUrl></baseUrl>
+        <consoleLogging>false</consoleLogging>
+    </properties>
+
+    <dependencies>
+        <!-- Karate v2 native JUnit 6 integration (pulls in karate-core + karate-js) -->
+        <dependency>
+            <groupId>io.karatelabs</groupId>
+            <artifactId>karate-junit6</artifactId>
+            <version>${karate.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Explicit JUnit 6 Jupiter dependency (karate-junit6 declares it as provided) -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Logback binding for Karate v2 SLF4J category loggers -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+        </testResources>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${compiler.plugin.version}</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${surefire.plugin.version}</version>
+                <configuration>
+                    <includes>
+                        <include>**/*SuiteTest.java</include>
+                    </includes>
+                    <systemPropertyVariables>
+                        <karate.env>${karate.env}</karate.env>
+                        <karate.tags>${karate.tags}</karate.tags>
+                        <karate.threads>${karate.threads}</karate.threads>
+                        <baseUrl>${baseUrl}</baseUrl>
+                        <consoleLogging>${consoleLogging}</consoleLogging>
+                    </systemPropertyVariables>
+                    <testFailureIgnore>false</testFailureIgnore>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+
